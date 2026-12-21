@@ -66,6 +66,11 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
+      - name: The launcher stays small
+        run: |
+          size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
+          echo "release APK: $((size / 1024)) KB"
+          test "$size" -lt 6553600 || { echo "APK is over 6400 KB; the launcher targets 1 GB TVs, keep it small"; exit 1; } 
       - uses: actions/upload-artifact@v4
         with:
           name: CleanTV-Launcher
